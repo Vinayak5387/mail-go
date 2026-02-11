@@ -1,0 +1,25 @@
+# robots.txt for MailGo Bulk Email Sender
+
+User-agent: *
+Allow: /
+Allow: /index.html
+Disallow: /node_modules/
+Disallow: /images/
+Disallow: /*.js
+Disallow: /*.css
+
+# Allow crawling of main pages
+Allow: /
+
+# Crawl delay (milliseconds)
+Crawl-delay: 1
+
+# Sitemap
+Sitemap: http://localhost:3000/sitemap.xml
+
+# Specific rules for search engines
+User-agent: Googlebot
+Crawl-delay: 0
+
+User-agent: Bingbot
+Crawl-delay: 1

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MailGo - Bulk Email Sender | Send Emails to Multiple Recipients</title>
+    
+    <!-- Meta Tags for SEO -->
+    <meta name="description" content="MailGo - Free bulk email sender. Send professional emails to multiple recipients from Excel or XML files. Easy, secure, and fast email marketing tool.">
+    <meta name="keywords" content="bulk email sender, email marketing, send emails, batch email, email automation, Excel email, XML email, email tool">
+    <meta name="author" content="MailGo Team">
+    <meta name="robots" content="index, follow">
+    <meta name="language" content="English">
+    
+    <!-- Open Graph Meta Tags -->
+    <meta property="og:title" content="MailGo - Bulk Email Sender">
+    <meta property="og:description" content="Send professional bulk emails to multiple recipients. Support for Excel and XML files. Fast, secure, and easy to use.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="http://localhost:3000">
+    <meta property="og:image" content="./images/MailGo.svg">
+    
+    <!-- Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="MailGo - Bulk Email Sender">
+    <meta name="twitter:description" content="Send professional bulk emails to multiple recipients. Support for Excel and XML files.">
+    <meta name="twitter:image" content="./images/MailGo.svg">
+    
+    <!-- Canonical URL -->
+    <link rel="canonical" href="http://localhost:3000">
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="./images/favicon.ico">
+    <link rel="apple-touch-icon" href="./images/favicon.ico">
+
+    <!-- Quill Rich Text Editor -->
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Structured Data (Schema.org) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "MailGo - Bulk Email Sender",
+      "description": "Free bulk email sender tool for sending professional emails to multiple recipients",
+      "url": "http://localhost:3000",
+      "applicationCategory": "BusinessApplication",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@type": "Organization",
+        "name": "MailGo"
+      }
+    }
+    </script>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+       <div class="nav-container">
+            <div class="nav-brand">
+                <img src="./images/MailGo.svg" alt="MailGo Logo" class="nav-logo">
+            </div>
+            <div class="nav-links">
+                <a href="#" class="nav-link active">Home</a>
+                <a href="about-us.html" class="nav-link">About</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div>
+            <div class="card-header">
+                <h1>Bulk Email Sender</h1>
+                <p class="subtitle">Send professional emails to multiple recipients at once</p>
+            </div>
+
+            <form id="emailForm">
+                <!-- Sender Credentials Row -->
+                <div class="form-row">
+                    <!-- Sender Email -->
+                    <div class="form-group">
+                        <label for="senderEmail">
+                            <span class="label-icon">✉️</span>
+                            Sender Email *
+                        </label>
+                        <input 
+                            type="email" 
+                            id="senderEmail" 
+                            name="senderEmail" 
+                            placeholder="your-email@gmail.com" 
+                            required
+                        >
+                        <small class="help-text">Gmail: yourname@gmail.com</small>
+                    </div>
+
+                    <!-- Password -->
+                    <div class="form-group">
+                        <label for="senderPassword">
+                            <span class="label-icon">🔐</span>
+                            App Password *
+                        </label>
+                        <div class="password-wrapper">
+                            <input 
+                                type="password" 
+                                id="senderPassword" 
+                                name="senderPassword" 
+                                placeholder="Enter app password" 
+                                required
+                            >
+                            <button type="button" class="toggle-password" id="togglePassword" title="Show/Hide Password">
+                                <i class="fa-solid fa-eye-slash"></i>
+                            </button>
+                        </div>
+                        <small class="help-text">Use Google App Password</small>
+                    </div>
+                </div>
+
+                <!-- Email Compose Box -->
+                <div class="compose-box">
+                    <!-- Subject Line -->
+                    <input 
+                        type="text" 
+                        id="subject" 
+                        name="subject" 
+                        class="subject-input" 
+                        placeholder="Subject" 
+                        required
+                    >
+                    
+                    <!-- Divider -->
+                    <div class="compose-divider"></div>
+                    
+                    <!-- Email Body with Toolbar -->
+                    <div class="compose-editor">
+                        <div id="toolbar" class="editor-toolbar">
+                            <span class="ql-formats">
+                                <select class="ql-font"></select>
+                                <select class="ql-size"></select>
+                            </span>
+                            <span class="ql-formats">
+                                <button class="ql-bold" title="Bold"></button>
+                                <button class="ql-italic" title="Italic"></button>
+                                <button class="ql-underline" title="Underline"></button>
+                                <button class="ql-strike" title="Strike"></button>
+                            </span>
+                            <span class="ql-formats">
+                                <select class="ql-color"></select>
+                                <select class="ql-background"></select>
+                            </span>
+                            <span class="ql-formats">
+                                <button class="ql-list" value="ordered" title="Ordered List"></button>
+                                <button class="ql-list" value="bullet" title="Bullet List"></button>
+                                <select class="ql-align"></select>
+                            </span>
+                        </div>
+                        <div id="editor" class="email-editor"></div>
+                        <input type="hidden" id="body" name="body">
+                    </div>
+
+                    <!-- File Upload in Compose -->
+                    <div class="compose-footer">
+                        <div class="file-input-wrapper" id="fileWrapper">
+                            <input 
+                                type="file" 
+                                id="file" 
+                                name="file" 
+                                accept=".xlsx,.xls,.xml" 
+                                required
+                            >
+                            <div class="file-display">
+                                <span class="file-icon">📎</span>
+                                <span class="file-name">Choose Excel (.xlsx, .xls) or XML file</span>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="submitBtn" class="submit-btn">
+                            <span class="btn-text">Send</span>
+                            <span>|</span>
+                            <span class="btn-icon"><i class="fa-solid fa-paper-plane" style="color: #ffffff;"></i></span>
+                        </button>
+                    </div>
+                </div>
+
+                <small class="help-text compact-help">Excel file must contain a column named "email" or XML must have email tags/attributes with recipient addresses</small>
+            </form>
+
+            <!-- Message Container -->
+            <div id="messageContainer" class="message-container hidden">
+                <div id="message" class="message"></div>
+            </div>
+
+            <!-- Progress Container -->
+            <div id="progressContainer" class="progress-container hidden">
+                <h3>📊 Sending Progress</h3>
+                <div class="progress-stats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalCount">0</div>
+                        <div class="stat-label">Total Emails</div>
+                    </div>
+                    <div class="stat-card success">
+                        <div class="stat-value" id="sentCount">0</div>
+                        <div class="stat-label">Sent</div>
+                    </div>
+                    <div class="stat-card error">
+                        <div class="stat-value" id="failedCount">0</div>
+                        <div class="stat-label">Failed</div>
+                    </div>
+                </div>
+                
+                <div id="detailedResults" class="detailed-results hidden">
+                    <h4>Detailed Results</h4>
+                    <div id="resultsContent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <p>Sending emails...</p>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-content">
+                <!-- Brand Section -->
+                <div class="footer-section brand-section">
+                    <div class="footer-brand-wrapper">
+                        <img style="width: 150px; height: auto;" src="./images/MailGo.svg" alt="MailGo Logo" class="footer-logo" id="footerLogoImg">
+                    </div>
+                    <p style="color: white;" class="footer-description">Simplifying bulk email communication for everyone</p>
+                    
+                </div>
+
+                <!-- Quick Links Section -->
+                <div class="footer-section">
+                    <h4 > <span class="section-line"></span>Quick Links</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Home</a></li>
+                        <li><a href="about-us.html">About Us</a></li>
+                        
+                    </ul>
+                </div>
+
+                <!-- Our Services Section -->
+                <div class="footer-section">
+                    <h4>
+                        <span class="section-line"></span>
+                        Our Services (
+                        <span style="color: var(--secondary-blue);">
+                            <a 
+                                href="https://sarwastudio.com"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                style="color: inherit; text-decoration: none;"
+                            >
+                                Sarwa Studio
+                            </a>
+                        </span>
+                        )
+                    </h4>
+                    <ul class="footer-services">
+                        <li><span class="service-dot" style="background: #8b5cf6;"></span>Web Devlopment</li>
+                        <li><span class="service-dot" style="background: #10b981;"></span>Mobile App Development</li>
+                        <li><span class="service-dot" style="background: #06b6d4;"></span>Graphic Designing</li>
+                        <li><span class="service-dot" style="background: #ec4899;"></span>Video Editing</li>
+                        <li><span class="service-dot" style="background: #f59e0b;"></span>UI/UX Design</li>
+                    </ul>
+                </div>
+
+                <!-- Get in Touch Section -->
+                <div class="footer-section">
+                    <h4><span class="section-line"></span>Get in Touch</h4>
+                    <div class="contact-info">
+                        <div class="contact-item">
+                            <i class="fa-solid fa-envelope"></i>
+                            <span>vv797538@gmail.com</span>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fa-solid fa-phone"></i>
+                            <span style="color: white;">+91 63539 35976</span>
+                        </div>
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+    
+                                    <span style="color: white;">
+        Technology Partner:
+                                    </span>
+
+                                    <a 
+                                        href="https://sarwastudio.com"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        
+                                        style="color: var(--secondary-blue); text-decoration: none; background-color: white; padding: 6px 10px; border-radius: 4px; font-weight: bold; color: var(--primary-blue);">
+                                        Sarwa Studio
+                                    </a>
+                                
+                                </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Bottom -->
+            <div class="footer-bottom">
+                <div class="footer-bottom-left">
+                    <p>&copy; 2026 MailGo. All rights reserved.</p>
+                </div>
+                <div class="footer-bottom-right">
+                    <a href="#privacy">Privacy Policy</a>
+                    <span class="separator">|</span>
+                    <a href="#terms">Terms of Service</a>
+                    <span class="separator">|</span>
+                    <span>Created by <a style="color: var(--secondary-blue);" href="https://www.sarwastudio.com/" target="_blank">Sarwa Studio</a></span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
