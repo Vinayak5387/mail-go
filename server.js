@@ -8,7 +8,7 @@ const fs = require('fs');
 const rateLimit = require('express-rate-limit');
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 // Middleware
 app.use(express.json({ limit: '10mb' }));
@@ -170,8 +170,8 @@ async function extractEmails(fileBuffer, fileName) {
   }
 }
 
-// Send emails
-async function sendEmails(senderEmail, password, subject, body, recipients) {
+// Send emails asynchronously (non-blocking)
+async function sendEmailsAsync(senderEmail, password, subject, body, recipients) {
   const results = {
     sent: [],
     failed: []
@@ -183,7 +183,9 @@ async function sendEmails(senderEmail, password, subject, body, recipients) {
     auth: {
       user: senderEmail,
       pass: password
-    }
+    },
+    connectionTimeout: 5000,
+    socketTimeout: 5000
   });
 
   // Sanitize inputs
@@ -206,7 +208,6 @@ async function sendEmails(senderEmail, password, subject, body, recipients) {
       results.sent.push(recipient);
       console.log(`[${i + 1}/${recipients.length}] Email sent to: ${recipient}`);
     } catch (error) {
-      // Don't expose sensitive error details in response
       const errorMsg = error.message.includes('Invalid') ? 
         'Authentication failed - check email/password' : 
         'Failed to send email';
@@ -215,7 +216,7 @@ async function sendEmails(senderEmail, password, subject, body, recipients) {
         email: recipient,
         error: errorMsg
       });
-      console.error(`[${i + 1}/${recipients.length}] Failed to send to ${recipient}`);
+      console.error(`[${i + 1}/${recipients.length}] Failed to send to ${recipient}: ${error.message}`);
     }
 
     // Add delay between emails (1 second) to avoid spam blocking
@@ -223,6 +224,9 @@ async function sendEmails(senderEmail, password, subject, body, recipients) {
       await new Promise(resolve => setTimeout(resolve, 1000));
     }
   }
+
+  console.log(`\n=== Email Sending Complete ===`);
+  console.log(`Total: ${recipients.length}, Sent: ${results.sent.length}, Failed: ${results.failed.length}\n`);
 
   return results;
 }
@@ -282,19 +286,20 @@ app.post('/send-mails', upload.single('excelFile'), async (req, res) => {
       });
     }
 
-    // Send emails
-    const results = await sendEmails(senderEmail, password, subject, body, emails);
-
-    // Explicitly clear password from memory
+    // Return immediate response and send emails asynchronously
     res.json({
       success: true,
-      message: 'Email sending process completed',
+      message: 'Email sending started. You will see progress updates below.',
       total: emails.length,
-      sent: results.sent.length,
-      failed: results.failed.length,
-      sentEmails: results.sent,
-      failedEmails: results.failed
+      sent: 0,
+      failed: 0,
+      sentEmails: [],
+      failedEmails: []
     });
+
+    // Send emails in background (don't block response)
+    sendEmailsAsync(senderEmail, password, subject, body, emails);
+  
 
   } catch (error) {
     console.error('Error:', error);

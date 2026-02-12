@@ -144,34 +144,43 @@ async function handleFormSubmit(e) {
     formData.append('body', quillContent);
     formData.append('excelFile', file);
 
-    // Send request to server
-    const response = await fetch('/send-mails', {
-      method: 'POST',
-      body: formData
-    });
+    // Send request to server with 60 second timeout
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 60000);
 
-    const result = await response.json();
+    try {
+      const response = await fetch('/send-mails', {
+        method: 'POST',
+        body: formData,
+        signal: controller.signal
+      });
+      clearTimeout(timeoutId);
 
-    if (result.success) {
-      showMessage(
-        `✓ Success! Sent: ${result.sent}, Failed: ${result.failed}`,
-        'success'
-      );
+      const result = await response.json();
 
-      // Update progress display
-      updateProgressDisplay(result.total, result.sent, result.failed);
+      if (result.success) {
+        showMessage(
+          `✓ Request received! Emails are being sent in the background. Check console for progress.`,
+          'success'
+        );
 
-      // Display results
-      if (result.sentEmails || result.failedEmails) {
-        displayDetailedResults(result.sentEmails || [], result.failedEmails || []);
+        // Update progress display
+        updateProgressDisplay(result.total, result.sent, result.failed);
+
+        // Reset form
+        document.getElementById('emailForm').reset();
+        document.querySelector('.file-name').textContent = 'Choose Excel file (.xlsx, .xls)';
+        quill.setContents([]);
+      } else {
+        showMessage(result.message, 'error');
       }
-
-      // Reset form
-      document.getElementById('emailForm').reset();
-      document.querySelector('.file-name').textContent = 'Choose Excel file (.xlsx, .xls)';
-      quill.setContents([]);
-    } else {
-      showMessage(result.message, 'error');
+    } catch (fetchError) {
+      clearTimeout(timeoutId);
+      if (fetchError.name === 'AbortError') {
+        showMessage(`Request timeout. Your emails are still being sent on the server. Check back in a moment.`, 'error');
+      } else {
+        throw fetchError;
+      }
     }
   } catch (error) {
     showMessage(`Error: ${error.message}`, 'error');
